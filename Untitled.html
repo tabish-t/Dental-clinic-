@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmileCare Dental Clinic | 3D Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0E86D4',
+                        secondary: '#36D1DC',
+                        accent: '#FF6B6B',
+                        light: '#F0F8FF',
+                        dark: '#1E3A5F'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .perspective-1000 {
+                perspective: 1000px;
+            }
+            .preserve-3d {
+                transform-style: preserve-3d;
+            }
+            .rotate-y-12 {
+                transform: rotateY(12deg);
+            }
+            .rotate-y-neg-12 {
+                transform: rotateY(-12deg);
+            }
+            .rotate-x-6 {
+                transform: rotateX(6deg);
+            }
+            .hover-3d {
+                transition: transform 0.5s ease;
+                transform-style: preserve-3d;
+            }
+            .hover-3d:hover {
+                transform: translateZ(20px) rotateX(3deg) rotateY(-3deg);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            }
+            .glass {
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            .floating {
+                animation: floating 6s ease-in-out infinite;
+            }
+            .floating-delay {
+                animation: floating 6s ease-in-out infinite;
+                animation-delay: -3s;
+            }
+            @keyframes floating {
+                0% { transform: translateY(0px) rotate(0deg); }
+                50% { transform: translateY(-20px) rotate(5deg); }
+                100% { transform: translateY(0px) rotate(0deg); }
+            }
+            .gradient-text {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(135deg, #0E86D4, #36D1DC);
+            }
+        }
+    </style>
+</head>
+<body class="bg-light font-sans text-dark antialiased overflow-x-hidden">
+    <!-- Navbar -->
+    <header class="fixed top-0 left-0 w-full z-50 glass shadow-md">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold gradient-text flex items-center gap-2">
+                <i class="fa fa-tooth"></i>
+                <span>SmileCare</span>
+            </a>
+            
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="#home" class="font-medium hover:text-primary transition-colors">Home</a>
+                <a href="#about" class="font-medium hover:text-primary transition-colors">About</a>
+                <a href="#services" class="font-medium hover:text-primary transition-colors">Services</a>
+                <a href="#team" class="font-medium hover:text-primary transition-colors">Our Team</a>
+                <a href="#booking" class="font-medium hover:text-primary transition-colors">Book Now</a>
+                <a href="#contact" class="font-medium hover:text-primary transition-colors">Contact</a>
+            </nav>
+            
+            <button class="bg-primary text-white px-6 py-2 rounded-full shadow-lg hover:bg-primary/90 transition-all transform hover:scale-105">
+                Emergency: (051) 1234-567
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section with 3D Canvas -->
+    <section id="home" class="min-h-screen pt-24 relative flex items-center overflow-hidden">
+        <div id="three-canvas" class="absolute top-0 right-0 w-full md:w-3/5 h-[700px] opacity-90"></div>
+        
+        <div class="container mx-auto px-6 py-16 relative z-10">
+            <div class="max-w-2xl">
+                <h1 class="text-[clamp(2.8rem,5vw,4rem)] font-bold leading-tight mb-6">
+                    Your Smile, <br>
+                    <span class="gradient-text">Our Passion</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-700 mb-8 leading-relaxed">
+                    Experience top-tier dental care with our state-of-the-art clinic. Advanced technology, expert doctors, and a comfortable environment — all for your perfect smile.
+                </p>
+                <div class="flex flex-wrap gap-4 mb-12">
+                    <a href="#booking" class="bg-primary text-white px-8 py-3 rounded-full shadow-lg text-lg font-medium hover:shadow-xl transition-all transform hover:-translate-y-1">
+                        Book Appointment
+                    </a>
+                    <a href="#services" class="border-2 border-primary text-primary px-8 py-3 rounded-full text-lg font-medium hover:bg-primary/5 transition-all">
+                        Our Services
+                    </a>
+                </div>
+                
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="text-center p-4 glass rounded-xl hover-3d">
+                        <h3 class="text-3xl font-bold text-primary mb-1">15+</h3>
+                        <p class="text-sm text-gray-600">Years Experience</p>
+                    </div>
+                    <div class="text-center p-4 glass rounded-xl hover-3d">
+                        <h3 class="text-3xl font-bold text-primary mb-1">20k+</h3>
+                        <p class="text-sm text-gray-600">Happy Patients</p>
+                    </div>
+                    <div class="text-center p-4 glass rounded-xl hover-3d">
+                        <h3 class="text-3xl font-bold text-primary mb-1">98%</h3>
+                        <p class="text-sm text-gray-600">Success Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="perspective-1000">
+                    <div class="bg-gradient-to-br from-primary/10 to-secondary/10 p-8 rounded-3xl shadow-xl rotate-y-neg-12 hover-3d">
+                        <i class="fa fa-building text-6xl text-primary/60 mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-4">Welcome to SmileCare</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Located in the heart of Rawalpindi, we provide comprehensive dental care services using modern equipment and international standards of hygiene. Your comfort and oral health are our top priorities.
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-primary font-semibold">About Our Clinic</span>
+                    <h2 class="text-3xl font-bold mt-2 mb-6">Why Choose Us?</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-check text-primary"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Advanced Technology</h4>
+                                <p class="text-gray-600">Latest diagnostic and treatment equipment for precise care.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-check text-primary"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Expert Specialists</h4>
+                                <p class="text-gray-600">Certified and experienced doctors in all dental fields.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-check text-primary"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Pain-Free Procedures</h4>
+                                <p class="text-gray-600">Gentle care with modern anesthesia and sedation options.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 bg-gradient-to-b from-light to-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-primary font-semibold">What We Offer</span>
+                <h2 class="text-3xl font-bold mt-2 mb-4">Our Services</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Comprehensive dental solutions under one roof.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Service Card -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover-3d border-t-4 border-primary">
+                    <i class="fa fa-teeth text-4xl text-primary mb-4"></i>
+                    <h3 class="text-xl font-bold mb-3">General Dentistry</h3>
+                    <p class="text-gray-600 mb-4">Checkups, fillings, scaling, polishing, and complete oral care.</p>
+                    <a href="#" class="text-primary font-medium hover:underline">Learn More →</a>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover-3d border-t-4 border-secondary">
+                    <i class="fa fa-smile-o text-4xl text-secondary mb-4"></i>
+                    <h3 class="text-xl font-bold mb-3">Cosmetic Dentistry</h3>
+                    <p class="text-gray-600 mb-4">Teeth whitening, veneers, smile design, and aesthetic treatments.</p>
+                    <a href="#" class="text-secondary font-medium hover:underline">Learn More →</a>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover-3d border-t-4 border-accent">
+                    <i class="fa fa-cogs text-4xl text-accent mb-4"></i>
+                    <h3 class="text-xl font-bold mb-3">Implants & Crowns</h3>
+                    <p class="text-gray-600 mb-4">Permanent tooth replacements, crowns, bridges, and dentures.</p>
+                    <a href="#" class="text-accent font-medium hover:underline">Learn More →</a>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover-3d border-t-4 border-green-500">
+                    <i class="fa fa-align-center text-4xl text-green-500 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-3">Orthodontics</h3>
+                    <p class="text-gray-600 mb-4">Braces, aligners, and bite correction for all ages.</p>
+                    <a href="#" class="text-green-500 font-medium hover:underline">Learn More →</a>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover-3d border-t-4 border-purple-500">
+                    <i class="fa fa-child text-4xl text-purple-500 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-3">Kids Dentistry</h3>
+                    <p class="text-gray-600 mb-4">Child-friendly care, preventive treatments, and habits counseling.</p>
+                    <a href="#" class="text-purple-500 font-medium hover:underline">Learn More →</a>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover-3d border-t-4 border-orange-500">
+                    <i class="fa fa-shield text-4xl text-orange-500 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-3">Emergency Care</h3>
+                    <p class="text-gray-600 mb-4">Toothache, injuries, and urgent dental assistance available.</p>
+                    <a href="#" class="text-orange-500 font-medium hover:underline">Learn More →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking" class="py-24 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-primary font-semibold">Reserve Your Visit</span>
+                    <h2 class="text-3xl font-bold mt-2 mb-6">Book an Appointment</h2>
+                    <p class="text-gray-600 mb-8">Fill in the form below and our team will confirm your appointment within hours.</p>
+                    
+                    <form class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <input type="text" placeholder="Your Name" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50">
+                            <input type="tel" placeholder="Phone Number" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50">
+                        </div>
+                        <input type="email" placeholder="Email Address" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <input type="date" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50">
+                            <select class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50">
+                                <option>Select Service</option>
+                                <option>General Checkup</option>
+                                <option>Teeth Whitening</option>
+                                <option>Braces / Aligners</option>
+                                <option>Implants</option>
+                                <option>Kids Care</option>
+                            </select>
+                        </div>
+                        <textarea placeholder="Additional Notes or Symptoms..." rows="4" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"></textarea>
+                        <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-medium shadow-lg hover:bg-primary/90 transition-all">
+                            Confirm Appointment
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="perspective-1000">
+                    <div class="bg-gradient-to-br from-primary/5 to-secondary/10 p-8 rounded-3xl rotate-y-12 hover-3d">
+                        <h3 class="text-xl font-bold mb-6">Clinic Info</h3>
+                        <div class="space-y-4">
+                            <p class="flex items-center gap-3"><i class="fa fa-map-marker text-primary"></i> 123, Dental Plaza, Mall Road, Rawalpindi</p>
+                            <p class="flex items-center gap-3"><i class="fa fa-clock-o text-primary"></i> Mon–Sat: 9:00 AM – 8:00 PM</p>
+                            <p class="flex items-center gap-3"><i class="fa fa-phone text-primary"></i> (051) 1234-5678</p>
+                            <p class="flex items-center gap-3"><i class="fa fa-envelope text-primary"></i> info@smilecare.pk</p>
+                        </div>
+                        <hr class="my-6 border-primary/20">
+                        <h4 class="font-bold mb-3">Working Hours</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex justify-between"><span>Monday - Friday</span><span class="font-medium">9:00 AM – 8:00 PM</span></li>
+                            <li class="flex justify-between"><span>Saturday</span><span class="font-medium">9:00 AM – 6:00 PM</span></li>
+                            <li class="flex justify-between"><span>Sunday</span><span class="font-medium text-red-500">Closed</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Footer -->
+    <footer id="contact" class="bg-dark text-white pt-20 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fa fa-tooth"></i> SmileCare
+                    </h3>
+                    <p class="text-gray-400">Your trusted dental partner in Rawalpindi. Quality care with a personal touch.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#home" class="hover:text-white">Home</a></li>
+                        <li><a href="#services" class="hover:text-white">Services</a></li>
+                        <li><a href="#booking" class="hover:text-white">Appointment</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Services</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">General Dentistry</a></li>
+                        <li><a href="#" class="hover:text-white">Orthodontics</a></li>
+                        <li><a href="#" class="hover:text-white">Implants</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fa fa-map-marker mr-2"></i> Rawalpindi, Pakistan</li>
+                        <li><i class="fa fa-phone mr-2"></i> (051) 1234-5678</li>
+                        <li><i class="fa fa-envelope mr-2"></i> info@smilecare.pk</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
+                <p>© 2026 SmileCare Dental Clinic. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Three.js 3D Tooth Scene -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('three-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            const dirLight1 = new THREE.DirectionalLight(0x0E86D4, 0.8);
+            dirLight1.position.set(5, 10, 7);
+            scene.add(dirLight1);
+            const dirLight2 = new THREE.DirectionalLight(0x36D1DC, 0.4);
+            dirLight2.position.set(-5, -5, 5);
+            scene.add(dirLight2);
+
+            // Create stylized tooth geometry
+            const toothGroup = new THREE.Group();
+            
+            // Crown
+            const crownGeo = new THREE.SphereGeometry(3, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+            const crownMat = new THREE.MeshPhongMaterial({ 
+                color: 0xf0f8ff, 
+                shininess: 100,
+                specular: 0xcccccc,
+                transparent: true,
+                opacity: 0.9
+            });
+            const crown = new THREE.Mesh(crownGeo, crownMat);
+            crown.rotation.x = Math.PI;
+            toothGroup.add(crown);
+
+            // Neck & Root
+            const rootGeo = new THREE.CylinderGeometry(1.2, 0.6, 4, 32);
+            const rootMat = new THREE.MeshPhongMaterial({ 
+                color: 0xe6f2f8, 
+                shininess: 60,
+                transparent: true,
+                opacity: 0.85
+            });
+            const root = new THREE.Mesh(rootGeo, rootMat);
+            root.position.y = -3.5;
+            toothGroup.add(root);
+
+            scene.add(toothGroup);
+            toothGroup.position.set(0, 0, 0);
+
+            // Floating particles
+            const particlesGeo = new THREE.BufferGeometry();
+            const particleCount = 200;
+            const positions = new Float32Array(particleCount * 3);
+            for(let i = 0; i < particleCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 20;
+            }
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const particleMat = new THREE.PointsMaterial({
+                color: 0x0E86D4,
+                size: 0.08,
+                transparent: true,
+                opacity: 0.6
+            });
+            const particles = new THREE.Points(particlesGeo, particleMat);
+            scene.add(particles);
+
+            camera.position.z = 12;
+            camera.position.y = 1;
+
+            // Controls
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableZoom = false;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 1.0;
+
+            // Animation
+            function animate() {
+                requestAnimationFrame(animate);
+                toothGroup.rotation.y += 0.005;
+                toothGroup.position.y = Math.sin(Date.now() * 0.001) * 0.3;
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Responsive resize
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        });
+    </script>
+</body>
+</html>
